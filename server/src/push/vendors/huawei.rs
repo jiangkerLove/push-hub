@@ -288,7 +288,7 @@ fn build_android_notification(
 
 fn badge_activity_class(action: &ClickAction) -> Option<String> {
     if matches!(action.r#type, ClickActionType::OpenPage) {
-        return action.activity_class().ok().map(|s| s.to_string());
+        return action.activity_class().map(|s| s.to_string());
     }
     None
 }
