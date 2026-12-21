@@ -29,9 +29,9 @@ npm install
 npm run dev
 ```
 
-本地开发时 Vite 默认将 `/api` 代理到 `http://127.0.0.1:3000`。若需指向其他环境，复制 `.env.development.example` 为 `.env.development` 并设置 `VITE_API_PROXY_TARGET`。
+本地开发时 Vite 将 `/api` 代理到 `http://127.0.0.1:3000`（`npm run dev` 下访问 http://localhost:5173/admin/）。若需指向其他环境，复制 `.env.development.example` 为 `.env.development` 并设置 `VITE_API_PROXY_TARGET`。
 
-访问 http://localhost:5173
+访问 http://localhost:5173/admin/
 
 首次打开管理端时，若尚未创建管理员，会进入「创建管理员」引导；创建并登录后，再在应用列表中创建第一个应用。
 
@@ -41,35 +41,18 @@ npm run dev
 npm run build
 ```
 
-构建产物在 `dist/` 目录。
+产物在 `dist/`，生产部署由 nginx 挂在 **`/admin/`**（`vite.config.ts` 的 `base`）。
 
-## Docker 部署
+## Docker / 生产部署
 
-管理端镜像会在容器内完成 `npm run build`，再用 nginx 托管静态资源，并**仅**反代 `/api/v1/admin/` 到推送服务端（不暴露业务 API）。
+**推荐**：CI 构建 `push-hub-web` 镜像，与 API 一起通过 Compose 部署。见 [deploy/README.md](../deploy/README.md)。
 
-```bash
-cd admin
-docker build -t push-hub-admin .
-docker run --rm -p 8080:80 \
-  -e API_UPSTREAM=http://host.docker.internal:3000 \
-  push-hub-admin
-```
-
-访问 http://localhost:8080 。
-
-| 环境变量 | 默认值 | 说明 |
-|---------|--------|------|
-| `API_UPSTREAM` | `http://host.docker.internal:3000` | 推送服务端地址，**不要**带尾斜杠 |
-
-若 admin 与 server 在同一 Docker 网络：
+本地试打镜像：
 
 ```bash
-docker run --rm -p 8080:80 \
-  --network push-hub \
-  -e API_UPSTREAM=http://push-hub-server:3000 \
-  push-hub-admin
+docker build -t push-hub-web:local .
 ```
 
-Linux 上若要用 `host.docker.internal`，需额外加 `--add-host=host.docker.internal:host-gateway`。
+同域访问：`http://<host>:8080/admin/`；`/api/**` 由 web 容器反代到 `api:3000`。
 
-与 PostgreSQL、Server 一起部署的完整步骤见 [docs/deploy.md](../docs/deploy.md)。
+GitHub Actions：`.github/workflows/web-image.yml`（改动 `admin/**` 时触发）。

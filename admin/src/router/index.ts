@@ -5,7 +5,7 @@ import { LAST_APP_KEY, LEGACY_ALL_APP_ID, sanitizeStoredAppId } from '@/stores/a
 const appDetail = () => import('@/views/apps/AppDetailView.vue')
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory('/admin/'),
   routes: [
     {
       path: '/login',

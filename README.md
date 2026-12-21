@@ -44,6 +44,7 @@ push-hub/
 ├── android/     # SDK（:push 入口 + 各厂商模块 + sample）
 ├── server/      # 推送服务端
 ├── admin/       # 管理端
+├── deploy/      # Docker Compose + 服务器运维说明
 └── docs/        # 架构 / API / 集成文档
 ```
 
@@ -59,7 +60,7 @@ cargo run                          # http://0.0.0.0:3000  →  GET /health
 **Admin**
 
 ```bash
-cd admin && npm install && npm run dev   # http://localhost:5173
+cd admin && npm install && npm run dev   # http://localhost:5173/admin/
 ```
 
 首次打开创建管理员与应用；厂商凭证在控制台按应用配置。
@@ -76,9 +77,9 @@ cp sample/gradle.properties.example sample/gradle.properties
 
 ## 部署
 
-生产：`PostgreSQL` + Server + Admin（nginx 反代管理 API）。步骤概要：创建空库 `push_hub` → 启动 Server（自动迁移表结构，`DATABASE_URL` / `JWT_SECRET`）→ 启动 Admin（`API_UPSTREAM`）。
+生产：**GitHub Actions 构建镜像**（推送阿里云 ACR）→ 服务器 **`docker compose pull && up`**（与 [xingce-analyzer](https://github.com/jiangkerLove/xingce-analyzer) 同款）。同域访问管理端 `/admin/` 与 `/api/**`。
 
-完整 Docker / PostgreSQL 步骤见 [docs/deploy.md](docs/deploy.md)。
+概要：创建空库 `push_hub` → 在 `deploy/` 配置 `.env`（`DATABASE_URL`、`JWT_SECRET`）→ 拉镜像启动。详见 [deploy/README.md](deploy/README.md)、[docs/deploy.md](docs/deploy.md)。
 
 ## 架构与 API
 

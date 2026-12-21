@@ -41,34 +41,17 @@ cargo test
 
 API 文档见 [docs/server-api.md](../docs/server-api.md)。
 
-## Docker 部署
+## Docker / 生产部署
 
-依赖 PostgreSQL。可复用已有实例，或单独起一个库；完整步骤（含 Admin）见 [docs/deploy.md](../docs/deploy.md)。
+**推荐**：CI 构建镜像，服务器 Compose 拉取运行。见 [deploy/README.md](../deploy/README.md)。
 
-### 准备数据库
-
-```bash
-# 新建空库（已有库可跳过）
-psql -U postgres -c "CREATE DATABASE push_hub WITH ENCODING 'UTF8' TEMPLATE template0;"
-```
-
-表结构由服务端启动时自动迁移。
-
-### 构建并运行
+`Dockerfile` 在镜像内完成 `cargo build --release`（构建上下文为**仓库根目录**）：
 
 ```bash
-# 先交叉编译 musl 发布包
-cargo build --release --target x86_64-unknown-linux-musl
-
-docker build -t push-hub-server .
-docker run -d --name push-hub-server \
-  -p 3000:3000 \
-  -e DATABASE_URL=postgres://用户名:密码@host.docker.internal:5432/push_hub \
-  -e JWT_SECRET=换成足够长的随机串 \
-  --add-host=host.docker.internal:host-gateway \
-  push-hub-server
+# 仓库根目录
+docker build -f server/Dockerfile -t push-hub-api:local .
 ```
 
-首次启动不会自动创建管理员；打开管理端按引导创建账号，登录后再创建应用。
+推送至阿里云仓库由 `.github/workflows/api-image.yml` 完成（需 `ALIYUN_REGISTRY_*` Secrets）。
 
-若 PostgreSQL 也在 Docker 同一网络，把 `DATABASE_URL` 主机改成容器名（如 `push-hub-postgres`），并去掉 `--add-host`。
+依赖 PostgreSQL；`DATABASE_URL`、`JWT_SECRET` 等通过 `deploy/.env` 注入。首次启动不会自动创建管理员；打开 `/admin/` 按引导创建账号后再创建应用。

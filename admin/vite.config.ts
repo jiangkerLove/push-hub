@@ -7,6 +7,7 @@ export default defineConfig(({ mode }) => {
   const apiTarget = env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:3000'
 
   return {
+    base: '/admin/',
     plugins: [vue()],
     resolve: {
       alias: {

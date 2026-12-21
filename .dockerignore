@@ -1,0 +1,10 @@
+.git
+.github
+android
+docs
+**/.env
+**/target
+**/node_modules
+**/dist
+**/*.md
+!deploy/README.md

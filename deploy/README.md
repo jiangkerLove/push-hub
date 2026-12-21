@@ -1,0 +1,96 @@
+# 部署（手动 Docker Compose · 同域）
+
+GitHub Actions **在云端构建并推送两个镜像**（见文末「Secrets（打包）」），**不自动 SSH 部署**。服务器上拉镜像后 `docker compose up` 即可运行。
+
+| 镜像 | 内容 |
+|------|------|
+| `…/jiangker/push-hub-api` | Rust 推送服务端 |
+| `…/jiangker/push-hub-web` | Vue 管理端 + nginx |
+
+对外由 **web** 提供 HTTP；浏览器同一域名访问管理端与 API：
+
+| 路径 | 说明 |
+|------|------|
+| `/admin/` | 管理后台 SPA |
+| `/api/v1/admin/**` | 管理 API（经 nginx 反代） |
+| `/api/v1/push`、`/api/v1/devices` 等 | 业务 API（经 nginx 反代，或直连 `API_HOST_PORT`） |
+| `/health` | 探活 |
+
+HTTPS 由外部反代（如 Nginx Proxy Manager）终止，反代到 `HTTP_PORT`（默认 **8080**）。  
+PostgreSQL 使用已有实例（Compose 未内置数据库）；`DATABASE_URL` 指向宿主机或远程库即可。
+
+---
+
+## 首次部署
+
+```bash
+mkdir -p /opt/push-hub
+cd /opt/push-hub
+
+# 从仓库 deploy/ 复制：docker-compose.yml、.env（从 .env.example 复制）
+cp .env.example .env
+vim .env
+# 必改：DATABASE_URL、JWT_SECRET
+
+# 宿主机先建空库 push_hub（表结构由 API 启动时 sqlx 自动迁移）
+
+docker login registry.cn-hangzhou.aliyuncs.com
+docker compose pull
+docker compose up -d
+
+docker compose ps
+curl -s http://127.0.0.1:8080/health
+curl -sI http://127.0.0.1:8080/admin/
+```
+
+管理后台：`http://<host>:8080/admin/`。  
+SDK / 业务推送若走同域，将服务端地址配置为 `https://<你的域名>`（路径 `/api/v1/...`）；也可直接访问 `http://<host>:3000`（`API_HOST_PORT`）。
+
+---
+
+## `.env` 要点
+
+| 变量 | 说明 |
+|------|------|
+| `API_IMAGE` / `WEB_IMAGE` | 两个镜像地址 |
+| `HTTP_PORT` | web 对外端口，默认 `8080` |
+| `API_HOST_PORT` | 可选直连 API，默认 `3000` |
+| `DATABASE_URL` | Postgres（必填） |
+| `JWT_SECRET` | 管理端 JWT 签名密钥（必填，生产务必更换） |
+| `ONLINE_PUSH_FALLBACK_SECS` / `ONLINE_MESSAGE_CACHE_SECS` | 在线通道默认参数 |
+
+容器内 API 监听 **3000**（`SERVER_HOST` / `SERVER_PORT` 见 `server/.env.example`）。
+
+---
+
+## 日常更新
+
+```bash
+cd /opt/push-hub
+docker compose pull
+docker compose up -d
+```
+
+---
+
+## GitHub Secrets（打包）
+
+Settings → Secrets and variables → Actions：
+
+| Secret | 用途 |
+|--------|------|
+| `ALIYUN_REGISTRY_USER` | ACR 登录名 |
+| `ALIYUN_REGISTRY_PASSWORD` | ACR 镜像仓库密码 |
+
+阿里云需有仓库 **`jiangker/push-hub-api`** 与 **`jiangker/push-hub-web`**（或允许自动创建）。
+
+两条流水线，**按改动目录分开触发**：
+
+| 流水线 | 触发路径 | 产出镜像 |
+|--------|----------|----------|
+| `.github/workflows/api-image.yml` | `server/**` | `jiangker/push-hub-api` |
+| `.github/workflows/web-image.yml` | `admin/**` | `jiangker/push-hub-web` |
+
+改 `android/**`、`deploy/**`（compose / env 示例）不会自动重打镜像；需要时在 Actions 里手动 **Run workflow**。
+
+PostgreSQL 与 Compose 编排细节另见 [docs/deploy.md](../docs/deploy.md)。
