@@ -12,7 +12,7 @@
            api(:3000)  ──►  PostgreSQL
 ```
 
-- 默认：`HTTP_PORT=8080`（管理端 + 同域 API），`API_HOST_PORT=3000`（可选直连业务 API / WebSocket）。
+- 默认：只映射 `HTTP_PORT=3000` → **web**（管理端 + 全部 API 同域）；Rust `api` 仅在 Compose 内网。
 - 表结构由 API 启动时自动执行 `server/migrations/`。
 
 ## PostgreSQL
@@ -63,7 +63,7 @@ docker compose pull && docker compose up -d
 | `JWT_SECRET` | 管理端 JWT，生产务必更换 |
 | `API_IMAGE` / `WEB_IMAGE` | 默认可拉阿里云 `jiangker/push-hub-*` |
 
-健康检查：`GET http://<host>:8080/health`。首次打开 `http://<host>:8080/admin/` 创建管理员与应用。
+健康检查：`GET http://<host>:3000/health`。首次打开 `http://<host>:3000/admin/` 创建管理员与应用。
 
 ## 本地调试镜像（可选）
 

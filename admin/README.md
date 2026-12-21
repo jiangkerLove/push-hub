@@ -53,6 +53,6 @@ npm run build
 docker build -t push-hub-web:local .
 ```
 
-同域访问：`http://<host>:8080/admin/`；`/api/**` 由 web 容器反代到 `api:3000`。
+同域访问：`http://<host>:3000/admin/`；`/api/**` 由 web 容器反代到 `api:3000`。
 
 GitHub Actions：`.github/workflows/web-image.yml`（改动 `admin/**` 时触发）。

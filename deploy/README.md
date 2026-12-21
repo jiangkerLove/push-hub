@@ -13,10 +13,10 @@ GitHub Actions **在云端构建并推送两个镜像**（见文末「Secrets（
 |------|------|
 | `/admin/` | 管理后台 SPA |
 | `/api/v1/admin/**` | 管理 API（经 nginx 反代） |
-| `/api/v1/push`、`/api/v1/devices` 等 | 业务 API（经 nginx 反代，或直连 `API_HOST_PORT`） |
+| `/api/v1/push`、`/api/v1/devices`、`/api/v1/online/ws` 等 | 业务 API（经 nginx 反代，与 `/admin/` 同端口） |
 | `/health` | 探活 |
 
-HTTPS 由外部反代（如 Nginx Proxy Manager）终止，反代到 `HTTP_PORT`（默认 **8080**）。  
+HTTPS 由外部反代（如 Nginx Proxy Manager）终止，反代到 `HTTP_PORT`（默认 **3000**，即 **web** 容器，不是直连 Rust API）。  
 PostgreSQL 使用已有实例（Compose 未内置数据库）；`DATABASE_URL` 指向宿主机或远程库即可。
 
 ---
@@ -39,12 +39,12 @@ docker compose pull
 docker compose up -d
 
 docker compose ps
-curl -s http://127.0.0.1:8080/health
-curl -sI http://127.0.0.1:8080/admin/
+curl -s http://127.0.0.1:3000/health
+curl -sI http://127.0.0.1:3000/admin/
 ```
 
-管理后台：`http://<host>:8080/admin/`。  
-SDK / 业务推送若走同域，将服务端地址配置为 `https://<你的域名>`（路径 `/api/v1/...`）；也可直接访问 `http://<host>:3000`（`API_HOST_PORT`）。
+管理后台：`http://<host>:3000/admin/`（NPM 填 `http://宿主机IP:3000` 即可）。  
+SDK / 推送 / WebSocket 统一配 **`https://<你的域名>`**（无端口），路径 `/api/v1/...`；对外只需反代 **一个** `HTTP_PORT`。
 
 ---
 
@@ -53,8 +53,7 @@ SDK / 业务推送若走同域，将服务端地址配置为 `https://<你的域
 | 变量 | 说明 |
 |------|------|
 | `API_IMAGE` / `WEB_IMAGE` | 两个镜像地址 |
-| `HTTP_PORT` | web 对外端口，默认 `8080` |
-| `API_HOST_PORT` | 可选直连 API，默认 `3000` |
+| `HTTP_PORT` | **唯一**宿主机端口，默认 `3000`（映射到 web/nginx；api 不占宿主机端口） |
 | `DATABASE_URL` | Postgres（必填） |
 | `JWT_SECRET` | 管理端 JWT 签名密钥（必填，生产务必更换） |
 | `ONLINE_PUSH_FALLBACK_SECS` / `ONLINE_MESSAGE_CACHE_SECS` | 在线通道默认参数 |

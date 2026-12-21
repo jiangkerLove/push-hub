@@ -1,6 +1,6 @@
-# 同域部署：web(nginx) 对外 HTTP，api 仅内网（可选另开端口）
-# HTTPS 由外部反代（如 Nginx Proxy Manager）终止
-# 浏览器：http://host:HTTP_PORT/admin/  与  /api/v1/* 同一域名
+# 同域单端口：仅 web 映射到宿主机；api 只在 Compose 内网，由 nginx 反代 /api /health
+# HTTPS 由外部反代（如 Nginx Proxy Manager）终止，只反代到 HTTP_PORT 即可
+# https://host/admin/ 与 https://host/api/v1/* 同一入口
 services:
   api:
     image: ${API_IMAGE:-registry.cn-hangzhou.aliyuncs.com/jiangker/push-hub-api:latest}
@@ -11,8 +11,6 @@ services:
       - "host.docker.internal:host-gateway"
     expose:
       - "3000"
-    ports:
-      - "${API_HOST_PORT:-3000}:3000"
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health || exit 1"]
       interval: 10s
@@ -28,4 +26,4 @@ services:
       api:
         condition: service_healthy
     ports:
-      - "${HTTP_PORT:-8080}:80"
+      - "${HTTP_PORT:-3000}:80"
