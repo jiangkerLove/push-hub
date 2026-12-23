@@ -13,7 +13,7 @@ GitHub Actions **在云端构建并推送两个镜像**（见文末「Secrets（
 |------|------|
 | `/admin/` | 管理后台 SPA |
 | `/api/v1/admin/**` | 管理 API（经 nginx 反代） |
-| `/api/v1/push`、`/api/v1/devices`、`/api/v1/online/ws` 等 | 业务 API（经 nginx 反代，与 `/admin/` 同端口） |
+| `/api/v1/push`、`/api/v1/devices`、`/api/v1/online/ws` 等 | 业务 API（经 nginx 反代，与 `/admin/` 同端口；**`/api/v1/online/ws` 需转发 WebSocket 升级头**，见 `admin/nginx.conf`） |
 | `/health` | 探活 |
 
 HTTPS 由外部反代（如 Nginx Proxy Manager）终止，反代到 `HTTP_PORT`（默认 **3000**，即 **web** 容器，不是直连 Rust API）。  
@@ -59,6 +59,23 @@ SDK / 推送 / WebSocket 统一配 **`https://<你的域名>`**（无端口）�
 | `ONLINE_PUSH_FALLBACK_SECS` / `ONLINE_MESSAGE_CACHE_SECS` | 在线通道默认参数 |
 
 容器内 API 监听 **3000**（`SERVER_HOST` / `SERVER_PORT` 见 `server/.env.example`）。
+
+---
+
+## WebSocket（`/api/v1/online/ws`）
+
+路径：`wss://<域名>/api/v1/online/ws?push_token=...`（与 HTTPS 同域，经 **web → api** 两级反代）。
+
+1. **Nginx Proxy Manager**：对应 Proxy Host 打开 **Websockets Support**；Forward Port 指向 **`HTTP_PORT`（web）**，不要直连未带静态页/升级头的 Rust 端口。
+2. **`push-hub-web` 镜像**：`admin/nginx.conf` 已为 `/api/` 配置 `Upgrade` / `Connection` 头；更新后需 `docker compose pull && up -d` 拉新 **web** 镜像。
+3. **SDK**：Manifest / 控制台里的服务端地址为 `https://<域名>`（无尾斜杠），客户端会自动换成 `wss://`。
+
+自测（本机 3000 已映射 web 时）：
+
+```bash
+# 需安装 websocat：应返回 101 Switching Protocols，而不是 400/502
+websocat -v "ws://127.0.0.1:3000/api/v1/online/ws?push_token=test-token"
+```
 
 ---
 
