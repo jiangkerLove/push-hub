@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "版本号，例如 0.1.0（不填则用 android/VERSION）"
+        description: "版本号，例如 0.0.1（不填则用 android/VERSION）"
         required: false
         type: string
 

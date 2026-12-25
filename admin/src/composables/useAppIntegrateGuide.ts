@@ -2,7 +2,7 @@ import { computed, ref, type Ref } from 'vue'
 import type { AppConfig, AppInitSnippet, Template, TemplateContentMode } from '@/api/types'
 import { extractTemplateVariables } from '@/utils/templateVariables'
 
-export const SDK_VERSION = '0.1.0'
+export const SDK_VERSION = '0.0.1'
 
 export const ANDROID_VENDOR_MODULES = [
   { id: 'xiaomi', file: 'push-xiaomi', label: '小米' },

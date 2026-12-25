@@ -25,11 +25,11 @@ Push Hub Android SDK 以 AAR 发布到仓库 **Releases**；打 `android-v*` tag
 
 ```kotlin
 dependencies {
-    implementation(files("libs/push-core-0.1.0.aar"))
-    implementation(files("libs/push-0.1.0.aar"))
+    implementation(files("libs/push-core-0.0.1.aar"))
+    implementation(files("libs/push-0.0.1.aar"))
     // 只添加已开通的厂商模块（厂商官方 SDK 已内嵌）
-    implementation(files("libs/push-xiaomi-0.1.0.aar"))
-    implementation(files("libs/push-huawei-0.1.0.aar"))
+    implementation(files("libs/push-xiaomi-0.0.1.aar"))
+    implementation(files("libs/push-huawei-0.0.1.aar"))
 }
 ```
 
