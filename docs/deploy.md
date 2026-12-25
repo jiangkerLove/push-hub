@@ -13,7 +13,7 @@
 ```
 
 - 默认：只映射 `HTTP_PORT=3000` → **web**（管理端 + 全部 API 同域）；Rust `api` 仅在 Compose 内网。
-- 表结构由 API 启动时自动执行 `server/migrations/`。
+- 表结构由 API 启动时自动执行 `server/migrations/`（sqlx 校验 SQL 文件指纹）。老库升级异常见 [deploy/sql/README.md](../deploy/sql/README.md)。
 
 ## PostgreSQL
 

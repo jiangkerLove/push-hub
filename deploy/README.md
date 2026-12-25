@@ -19,6 +19,8 @@ GitHub Actions **在云端构建并推送两个镜像**（见文末「Secrets（
 HTTPS 由外部反代（如 Nginx Proxy Manager）终止，反代到 `HTTP_PORT`（默认 **3000**，即 **web** 容器，不是直连 Rust API）。  
 PostgreSQL 使用已有实例（Compose 未内置数据库）；`DATABASE_URL` 指向宿主机或远程库即可。
 
+表结构由 API 容器启动时执行 `server/migrations/`。**勿手工改已上线的迁移 SQL**；新变更只加新文件。若老库报 `VersionMismatch(20250301000000)`，见 [sql/README.md](sql/README.md)（一次性对齐指纹，再 `docker compose up -d`）。
+
 ---
 
 ## 首次部署

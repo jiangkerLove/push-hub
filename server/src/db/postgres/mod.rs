@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use sqlx::migrate::MigrateError;
 use sqlx::postgres::PgPoolOptions;
 
 use crate::db::{
@@ -30,7 +31,17 @@ pub async fn connect(url: &str) -> AppResult<(
         .connect(url)
         .await?;
 
-    sqlx::migrate!().run(&pool).await?;
+    if let Err(err) = sqlx::migrate!().run(&pool).await {
+        if let MigrateError::VersionMismatch(version) = &err {
+            tracing::error!(
+                migration_version = %version,
+                "sqlx migration checksum mismatch: an applied migration file was modified in the repo. \
+                 Run deploy/sql/align-sqlx-initial-migration-checksum.sql on this DATABASE_URL once, \
+                 then restart. See deploy/sql/README.md — never edit applied migrations; add new YYYYMMDDHHMMSS_*.sql instead."
+            );
+        }
+        return Err(err.into());
+    }
 
     let apps = app::create_repository(pool.clone()).await?;
     let admin_users = admin_user::create_repository(pool.clone()).await?;

@@ -21,15 +21,21 @@ cargo run
 
 ## 数据库迁移
 
-迁移文件位于 `migrations/`，按文件名顺序执行，版本记录在 `_sqlx_migrations` 表。
+迁移文件位于 `migrations/`，启动时由 sqlx **自动执行**；版本与 **SQL 文件 SHA-384 指纹** 记录在 `_sqlx_migrations` 表。细则见 [migrations/README.md](migrations/README.md)。
+
+**约定**
+
+- 已上过线的迁移 **不要改内容**（否则 `VersionMismatch`，API 拒绝启动）。
+- 表结构变更只 **新增** `YYYYMMDDHHMMSS_description.sql`（幂等 `IF NOT EXISTS`），勿在 Repository 里写零散 `ALTER TABLE`。
+- Docker 与本地共用同一 `DATABASE_URL` 时，指纹只需对齐一次；`deploy/.env` 与 `server/.env` 若指向不同库，需分别迁移/修复。
+
+**老库报 `VersionMismatch(20250301000000)`**：在 API 实际连接的库上执行一次性脚本 [deploy/sql/align-sqlx-initial-migration-checksum.sql](../deploy/sql/align-sqlx-initial-migration-checksum.sql)，见 [deploy/sql/README.md](../deploy/sql/README.md)。
 
 ```bash
 # 本地开发可选：安装 sqlx-cli 后手动执行
 cargo install sqlx-cli --no-default-features --features postgres
 sqlx migrate run --database-url "$DATABASE_URL"
 ```
-
-新增 schema 变更时，在 `migrations/` 下添加 `YYYYMMDDHHMMSS_description.sql`，勿再在 Repository 中写 `ALTER TABLE`。
 
 ## 开发
 

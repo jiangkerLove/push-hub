@@ -1,0 +1,2 @@
+# sqlx records SHA-384 of migration bytes; keep LF stable across Windows/Linux/CI.
+server/migrations/*.sql text eol=lf
