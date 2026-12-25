@@ -5,9 +5,9 @@
 
 UPDATE _sqlx_migrations
 SET checksum = decode(
-    '8427dd5eddfce1e13e730126489379ceb8e32ac8c86375344ae2e43eac1de388bdcc81dcd5eef323ad2d475cddcdd54e',
+    '2b6060f33b84be66e7d5967e46ccf3398efcdf60e05d74e0535cdb55798c132f4a5537b96c02f5c2dc70b17747c618be',
     'hex'
 )
 WHERE version = 20250301000000
   AND encode(checksum, 'hex') IS DISTINCT FROM
-      '8427dd5eddfce1e13e730126489379ceb8e32ac8c86375344ae2e43eac1de388bdcc81dcd5eef323ad2d475cddcdd54e';
+      '2b6060f33b84be66e7d5967e46ccf3398efcdf60e05d74e0535cdb55798c132f4a5537b96c02f5c2dc70b17747c618be';

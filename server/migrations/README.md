@@ -7,7 +7,7 @@
 1. **禁止修改已上线的迁移文件**（改一个字指纹就变，已建库会 `VersionMismatch` 并拒绝启动）。
 2. **表结构变更**只新增 `YYYYMMDDHHMMSS_说明.sql`，使用 `IF NOT EXISTS` / `ADD COLUMN IF NOT EXISTS` 等幂等写法。
 3. `20250301000000_initial_schema.sql` 仅用于**空库建表**，**不要再编辑**；老库缺列用后续增量迁移（例如 `20251225100000_push_outbox_unread_count.sql`）。
-4. 文件使用 **LF** 换行（根目录 `.gitattributes` 已约束）。
+4. 文件使用 **LF** 换行（根目录 `.gitattributes` 已约束）。Windows 若工作区被检出成 CRLF，本地 `cargo run` 算出的指纹会与 **Linux Docker 镜像不一致**；可用 `git checkout -- server/migrations` 恢复为仓库内字节，或配置 `core.autocrlf=false`。
 
 ## 指纹与本地 / Docker
 
